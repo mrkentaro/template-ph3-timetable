@@ -2,63 +2,70 @@ import type { Course, Day } from "../types.ts";
 import { PeriodCell } from "./PeriodCell.tsx";
 
 type TimetableGridProps = {
-courses: Course[];
+  courses: Course[];
+  onSelect?: (course: Course) => void;
 };
 
 const days: Day[] = [1, 2, 3, 4, 5];
 const dayNames = ["月", "火", "水", "木", "金"];
 const periods = [1, 2, 3, 4, 5, 6];
 
-export function TimetableGrid({ courses }: TimetableGridProps) {
-return (
+export function TimetableGrid({
+  courses,
+  onSelect,
+}: TimetableGridProps) {
+  return (
     <div className="w-full overflow-x-auto">
-    <table className="w-full min-w-[1000px] table-fixed border-collapse">
+      <table className="w-full min-w-[1000px] table-fixed border-collapse">
         <thead>
-        <tr>
+          <tr>
             <th className="w-16"></th>
 
             {days.map((day) => (
-            <th
+              <th
                 key={day}
                 scope="col"
                 className="border border-slate-300 bg-slate-100 p-3"
-            >
+              >
                 {dayNames[day - 1]}
-            </th>
+              </th>
             ))}
-            </tr>
+          </tr>
         </thead>
 
         <tbody>
-            {periods.map((period) => (
+          {periods.map((period) => (
             <tr key={period}>
-            <th
+              <th
                 scope="row"
                 className="border border-slate-300 bg-slate-100 p-2"
-            >
+              >
                 {period}限
-            </th>
+              </th>
 
-            {days.map((day) => {
+              {days.map((day) => {
                 const cellCourses = courses.filter(
-                (course) =>
+                  (course) =>
                     course.day === day &&
                     course.period === period
                 );
 
                 return (
-                <td
+                  <td
                     key={day}
                     className="h-28 border border-slate-300 p-2 align-top"
-                >
-                    <PeriodCell courses={cellCourses} />
-                </td>
+                  >
+                    <PeriodCell
+                      courses={cellCourses}
+                      {...(onSelect ? { onSelect } : {})}
+                    />
+                  </td>
                 );
-                })}
+              })}
             </tr>
-            ))}
+          ))}
         </tbody>
-        </table>
+      </table>
     </div>
-    );
+  );
 }
