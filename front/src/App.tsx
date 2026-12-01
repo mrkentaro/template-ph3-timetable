@@ -1,11 +1,19 @@
-// W3 からの画面の入口。pnpm dev で開くと、この App が表示される
-import courses from "./data/courses.json";
+import coursesData from "./data/courses.json";
+import { isCourse } from "./w02/api.ts";
+import { TimetableGrid } from "./components/TimetableGrid.tsx";
 
-export default function App() {
-  // W3：ここで TimetableGrid に courses を渡す
+function App() {
+  const courses = coursesData.filter(isCourse);
+
   return (
-    <main className="p-4">
-      <p>授業のデータは {courses.length} 件です。ここに時間割の表を出します。</p>
+    <main className="w-full min-w-0 p-4">
+      <h1 className="mb-4 text-2xl font-bold">
+        時間割
+      </h1>
+
+      <TimetableGrid courses={courses} />
     </main>
   );
 }
+
+export default App;
