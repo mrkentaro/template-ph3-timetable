@@ -2,23 +2,31 @@ import type { Course } from "../types.ts";
 import { CourseCard } from "./CourseCard.tsx";
 
 type PeriodCellProps = {
-courses: Course[];
+  courses: Course[];
+  onSelect?: (course: Course) => void;
 };
 
-export function PeriodCell({ courses }: PeriodCellProps) {
-    if (courses.length === 0) {
+export function PeriodCell({
+  courses,
+  onSelect,
+}: PeriodCellProps) {
+  if (courses.length === 0) {
     return (
-    <div className="text-center text-slate-400">
+      <div className="text-center text-slate-400">
         —
-    </div>
+      </div>
     );
-    }
+  }
 
-    return (
+  return (
     <div className="space-y-2">
-    {courses.map((course) => (
-        <CourseCard key={course.id} course={course} />
-    ))}
+      {courses.map((course) => (
+        <CourseCard
+          key={course.id}
+          course={course}
+          {...(onSelect ? { onSelect } : {})}
+        />
+      ))}
     </div>
-    );
+  );
 }

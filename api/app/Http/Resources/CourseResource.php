@@ -19,9 +19,14 @@ class CourseResource extends JsonResource
             'room' => $this->room,
             'credits' => $this->credits,
             'required' => (bool) $this->required,
+
             'tags' => $this->whenLoaded(
                 'tags',
                 fn () => $this->tags->pluck('name')
+            ),
+
+            'reviews' => ReviewResource::collection(
+                $this->whenLoaded('reviews')
             ),
         ];
     }
