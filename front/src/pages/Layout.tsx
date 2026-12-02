@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
+import type {
+  Dispatch,
+  SetStateAction,
+} from "react";
 import { Link, Outlet } from "react-router";
 import { fetchCourses } from "../api/courses.ts";
 import type { Course } from "../types.ts";
@@ -10,15 +13,20 @@ export type LayoutContext = {
   setSelectedCourses: Dispatch<SetStateAction<Course[]>>;
   loading: boolean;
   error: string | null;
+  applySavedCourse: (course: Course) => void;
 };
 
 export function Layout() {
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [courses, setCourses] =
+    useState<Course[]>([]);
+
   const [selectedCourses, setSelectedCourses] =
     useState<Course[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+  const [error, setError] =
+    useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -40,37 +48,57 @@ export function Layout() {
     };
   }, []);
 
+  // W8：登録・更新した授業を一覧に反映する
+  function applySavedCourse(course: Course) {
+    setCourses((prev) => {
+      if (prev.some((c) => c.id === course.id)) {
+        return prev.map((c) =>
+          c.id === course.id ? course : c
+        );
+      }
+
+      return [...prev, course];
+    });
+
+    setSelectedCourses((prev) =>
+      prev.map((c) =>
+        c.id === course.id ? course : c
+      )
+    );
+  }
+
   const context: LayoutContext = {
     courses,
     selectedCourses,
     setSelectedCourses,
     loading,
     error,
-    };
+    applySavedCourse,
+  };
 
-    return (
+  return (
     <div className="min-h-screen bg-slate-50">
-        <header className="border-b bg-white">
+      <header className="border-b bg-white">
         <nav className="mx-auto flex max-w-6xl gap-6 p-5">
-            <Link
+          <Link
             to="/"
             className="font-bold text-blue-600 hover:underline"
-            >
+          >
             自分の時間割
-            </Link>
+          </Link>
 
-            <Link
+          <Link
             to="/courses"
             className="font-bold text-blue-600 hover:underline"
-            >
+          >
             授業一覧
-            </Link>
+          </Link>
         </nav>
-        </header>
+      </header>
 
-        <main className="mx-auto max-w-6xl p-6">
+      <main className="mx-auto max-w-6xl p-6">
         <Outlet context={context} />
-        </main>
+      </main>
     </div>
   );
 }

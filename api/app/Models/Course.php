@@ -44,4 +44,14 @@ class Course extends Model
     {
         return $this->belongsToMany(User::class, 'favorites');
     }
+    protected $fillable = [
+    'code',
+    'name',
+    'teacher',
+    'day',
+    'period',
+    'room',
+    'credits',
+    'required',
+];
 }

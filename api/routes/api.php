@@ -3,13 +3,23 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApiCourseController;
-// ここに書いたルートは、URL の頭に /api が付く（/user なら /api/user）。
-// W5 から、画面（React）に JSON を返すルートをここに足していく。
 
-// php artisan install:api が入れたルート。ログインの仕組み（Sanctum）と一緒に W9 で使う。今週は触らない
+// ここに書いたルートは、URLの頭に /api が付く
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+// W5：授業一覧
 Route::get('/courses', [ApiCourseController::class, 'index']);
+
+// W5：授業詳細
 Route::get('/courses/{course}', [ApiCourseController::class, 'show'])
+    ->whereNumber('course');
+
+// W8：授業登録
+Route::post('/courses', [ApiCourseController::class, 'store']);
+
+// W8：授業更新
+Route::patch('/courses/{course}', [ApiCourseController::class, 'update'])
     ->whereNumber('course');

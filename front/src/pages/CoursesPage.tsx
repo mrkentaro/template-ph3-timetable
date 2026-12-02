@@ -42,9 +42,18 @@ export function CoursesPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">
-        授業一覧
-      </h1>
+      <div className="mb-6 flex items-center justify-between">
+  <h1 className="text-2xl font-bold">
+    授業一覧
+  </h1>
+
+  <Link
+    to="/courses/new"
+    className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+  >
+    授業を登録
+  </Link>
+</div>
 
       <div className="mb-5 flex items-center gap-3">
         <label htmlFor="day" className="font-bold">
