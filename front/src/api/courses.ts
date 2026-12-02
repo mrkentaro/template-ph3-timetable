@@ -1,6 +1,6 @@
 import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
-
+import { apiRequest } from "./client.ts";
 export type Review = {
   id: number;
   body: string;
@@ -73,7 +73,7 @@ async function fetchData<T>(
   let response: Response;
 
   try {
-    response = await fetch(url);
+    response = await apiRequest(url);
   } catch {
     return { ok: false, reason: "network" };
   }
@@ -177,17 +177,13 @@ async function saveCourse(
   let response: Response;
 
   try {
-    response = await fetch(url, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(input),
-    });
-  } catch {
-    return { ok: false, reason: "network" };
-  }
+  response = await apiRequest(url, {
+    method,
+    body: JSON.stringify(input),
+  });
+} catch {
+  return { ok: false, reason: "network" };
+}
 
   if (response.status === 404) {
     return { ok: false, reason: "notFound" };
