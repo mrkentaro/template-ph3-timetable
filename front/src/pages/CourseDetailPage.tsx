@@ -77,9 +77,18 @@ export function CourseDetailPage() {
         授業一覧へ
       </Link>
 
-      <h1 className="my-6 text-2xl font-bold">
-        {course.name}
-      </h1>
+      <div className="my-6 flex items-center justify-between gap-3">
+  <h1 className="text-2xl font-bold">
+    {course.name}
+  </h1>
+
+  <Link
+    to={`/courses/${course.id}/edit`}
+    className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+  >
+    更新する
+  </Link>
+</div>
 
       <div className="space-y-2">
         <p>授業コード：{course.code}</p>
