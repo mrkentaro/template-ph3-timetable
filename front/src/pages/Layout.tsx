@@ -6,6 +6,7 @@ import type {
 import { Link, Outlet } from "react-router";
 import { fetchCourses } from "../api/courses.ts";
 import type { Course } from "../types.ts";
+import { AuthHeader } from "../components/AuthHeader.tsx";
 
 export type LayoutContext = {
   courses: Course[];
@@ -78,25 +79,31 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="border-b bg-white">
-        <nav className="mx-auto flex max-w-6xl gap-6 p-5">
-          <Link
-            to="/"
-            className="font-bold text-blue-600 hover:underline"
-          >
-            自分の時間割
-          </Link>
+        <header className="border-b border-gray-200 bg-white">
+  <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
 
-          <Link
-            to="/courses"
-            className="font-bold text-blue-600 hover:underline"
-          >
-            授業一覧
-          </Link>
-        </nav>
-      </header>
+    <nav className="flex items-center gap-6">
+      <Link
+        to="/"
+        className="font-bold text-blue-600"
+      >
+        自分の時間割
+      </Link>
 
-      <main className="mx-auto max-w-6xl p-6">
+      <Link
+        to="/courses"
+        className="font-bold text-blue-600"
+      >
+        授業一覧
+      </Link>
+    </nav>
+
+    <AuthHeader />
+
+  </div>
+</header>
+
+        <main className="mx-auto max-w-6xl p-6">
         <Outlet context={context} />
       </main>
     </div>

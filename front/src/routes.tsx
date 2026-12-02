@@ -1,12 +1,14 @@
 import { createBrowserRouter } from "react-router";
 
 import { Layout } from "./pages/Layout.tsx";
-import { TimetablePage } from "./pages/TimetablePage.tsx";
 import { CoursesPage } from "./pages/CoursesPage.tsx";
 import { CourseDetailPage } from "./pages/CourseDetailPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { CourseNewPage } from "./pages/CourseNewPage.tsx";
 import { CourseEditPage } from "./pages/CourseEditPage.tsx";
+import { RequireAuth } from "./pages/RequireAuth.tsx";
+import { LoginPage } from "./pages/LoginPage.tsx";
+import { MyTimetablePage } from "./pages/MyTimetablePage.tsx";
 
 export const router = createBrowserRouter([
   {
@@ -15,9 +17,18 @@ export const router = createBrowserRouter([
 
     children: [
       {
-        index: true,
-        element: <TimetablePage />,
-      },
+  element: <RequireAuth />,
+  children: [
+    {
+      index: true,
+      element: <MyTimetablePage />,
+    },
+  ],
+},
+{
+  path: "login",
+  element: <LoginPage />,
+},
       {
         path: "courses",
         element: <CoursesPage />,
