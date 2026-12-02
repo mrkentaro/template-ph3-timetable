@@ -15,7 +15,10 @@ export type CourseDetail = Course & {
 
 export type ApiResult<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "network" | "server" | "invalid" };
+  | {
+      ok: false;
+      reason: "network" | "server" | "invalid" | "notFound";
+    };
 
 function isReview(value: unknown): value is Review {
   if (
@@ -38,7 +41,9 @@ function isReview(value: unknown): value is Review {
   );
 }
 
-function isCourseDetail(value: unknown): value is CourseDetail {
+function isCourseDetail(
+  value: unknown
+): value is CourseDetail {
   if (!isCourse(value)) {
     return false;
   }
@@ -55,7 +60,9 @@ function isCourseDetail(value: unknown): value is CourseDetail {
   );
 }
 
-function isCourseArray(value: unknown): value is Course[] {
+function isCourseArray(
+  value: unknown
+): value is Course[] {
   return Array.isArray(value) && value.every(isCourse);
 }
 
@@ -69,6 +76,11 @@ async function fetchData<T>(
     response = await fetch(url);
   } catch {
     return { ok: false, reason: "network" };
+  }
+
+  // W7で追加：404を区別する
+  if (response.status === 404) {
+    return { ok: false, reason: "notFound" };
   }
 
   if (!response.ok) {
