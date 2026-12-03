@@ -71,4 +71,10 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Course::class, 'favorites');
     }
+
+    // 学部職員の場合の所属学部。学生と教務課はnull
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
 }

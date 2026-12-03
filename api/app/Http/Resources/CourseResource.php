@@ -19,6 +19,11 @@ class CourseResource extends JsonResource
             'room' => $this->room,
             'credits' => $this->credits,
             'required' => (bool) $this->required,
+            'department' => [
+                'id' => $this->department_id,
+                'code' => $this->department->code,
+                'name' => $this->department->name,
+            ],
 
             'tags' => $this->whenLoaded(
                 'tags',
@@ -30,40 +35,41 @@ class CourseResource extends JsonResource
             ),
             // W12：レビューを書けるかどうか
             'review_permission' => $this->whenLoaded(
-            'reviews',
-            fn () => $this->reviewPermission($request)
+                'reviews',
+                fn () => $this->reviewPermission($request)
             ),
         ];
     }
+
     private function reviewPermission(Request $request): string
-{
-    // ① ログインしているか確認
-    $user = $request->user('sanctum');
+    {
+        // ① ログインしているか確認
+        $user = $request->user('sanctum');
 
-    if (!$user) {
-        return 'guest';
+        if (! $user) {
+            return 'guest';
+        }
+
+        // ② 受講が承認されているか確認
+        $approved = $user->entries()
+            ->where('course_id', $this->id)
+            ->where('status', 'approved')
+            ->exists();
+
+        if (! $approved) {
+            return 'not_approved';
+        }
+
+        // ③ すでにレビューを書いていないか確認
+        $alreadyReviewed = $this->reviews->contains(
+            fn ($review) => $review->user_id == $user->id
+        );
+
+        if ($alreadyReviewed) {
+            return 'already_reviewed';
+        }
+
+        // ④ すべての条件を満たせば投稿できる
+        return 'allowed';
     }
-
-    // ② 受講が承認されているか確認
-    $approved = $user->entries()
-        ->where('course_id', $this->id)
-        ->where('status', 'approved')
-        ->exists();
-
-    if (!$approved) {
-        return 'not_approved';
-    }
-
-    // ③ すでにレビューを書いていないか確認
-    $alreadyReviewed = $this->reviews->contains(
-        fn ($review) => $review->user_id == $user->id
-    );
-
-    if ($alreadyReviewed) {
-        return 'already_reviewed';
-    }
-
-    // ④ すべての条件を満たせば投稿できる
-    return 'allowed';
-}
 }

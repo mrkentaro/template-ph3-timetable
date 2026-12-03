@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Course;
+use App\Models\Department;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 // W11：テストで使う授業を作る。CourseFactory::new()->create([...]) のように使い、テストに関係する列だけを上書きする
@@ -18,7 +19,7 @@ class CourseFactory extends Factory
     {
         return [
             // 授業コードの決まり（英大文字2〜3文字と数字3つ）に合い、初期データの授業とは重ならないコード
-            'code' => 'TS' . fake()->unique()->numberBetween(100, 999),
+            'code' => 'TS'.fake()->unique()->numberBetween(100, 999),
             'name' => 'テスト用の授業',
             'teacher' => fake()->name(),
             // 初期データには6限の授業がないので、上書きしなければ初期データの授業とは重ならない。
@@ -29,6 +30,7 @@ class CourseFactory extends Factory
             'room' => fake()->randomElement(['A101', 'B102', 'C201']),
             'credits' => 2,
             'required' => false,
+            'department_id' => Department::where('code', Department::INFORMATICS)->value('id'),
         ];
     }
 }

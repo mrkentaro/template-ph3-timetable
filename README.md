@@ -29,10 +29,19 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
 docker compose exec app php artisan db:seed --class=TagSeeder
 docker compose exec app php artisan db:seed --class=AdminSeeder
+docker compose exec app php artisan db:seed --class=DepartmentSeeder
 docker compose exec db createdb -U posse -T timetable timetable_test
 ```
 
 最後の行は、テスト用のデータベース `timetable_test` を開発用の `timetable` から複製するコマンドです。psql で `timetable` に接続していると複製できないので、先に閉じてから実行してください。
+
+学部職員の動作確認アカウントは次のとおりです。パスワードはすべて `password123` です。
+
+| 学部 | メールアドレス |
+|---|---|
+| 情報学部 | `informatics.staff@example.com` |
+| 経済学部 | `economics.staff@example.com` |
+| 人文学部 | `humanities.staff@example.com` |
 
 テスト用のデータベースを作り直したいとき（テストに `RefreshDatabase` を使って `relation "courses" does not exist` と出たときなど）は、テスト用の `timetable_test` だけを消してから、もう一度複製します。開発用の `timetable` は消えません。
 

@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\User;
 
 class CoursePolicy
@@ -28,7 +29,7 @@ class CoursePolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_admin === true;
+        return $user->is_admin === true || $this->isFacultyStaff($user);
     }
 
     /**
@@ -36,7 +37,17 @@ class CoursePolicy
      */
     public function update(User $user, Course $course): bool
     {
-        return $user->is_admin === true;
+        return $this->manage($user, $course);
+    }
+
+    public function manage(User $user, Course $course): bool
+    {
+        if ($user->is_admin === true) {
+            return true;
+        }
+
+        return $this->isFacultyStaff($user)
+            && $user->department_id === $course->department_id;
     }
 
     /**
@@ -69,5 +80,11 @@ class CoursePolicy
     public function forceDelete(User $user, Course $course): bool
     {
         return false;
+    }
+
+    private function isFacultyStaff(User $user): bool
+    {
+        return $user->department_id !== null
+            && $user->department?->code !== Department::GENERAL;
     }
 }

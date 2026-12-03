@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Review;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class ApiReviewController extends Controller
@@ -75,13 +76,8 @@ class ApiReviewController extends Controller
 
     public function destroy(Request $request, Review $review)
     {
-        $user = $request->user();
-
-        // ⑥ 本人または職員か確認
-        abort_unless(
-            $user->id == $review->user_id || $user->is_admin,
-            403
-        );
+        // ⑥ 本人、教務課、または同じ学部の職員か確認
+        Gate::authorize('delete', $review);
 
         // ⑦ レビューを削除
         $review->delete();

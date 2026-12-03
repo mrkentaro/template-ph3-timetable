@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -20,7 +21,7 @@ class ApiReviewTest extends TestCase
             return $course;
         }
 
-        $course = new Course();
+        $course = new Course;
 
         $course->forceFill([
             'code' => 'CS101',
@@ -31,6 +32,7 @@ class ApiReviewTest extends TestCase
             'room' => 'J201',
             'credits' => 2,
             'required' => true,
+            'department_id' => Department::where('code', Department::INFORMATICS)->value('id'),
         ])->save();
 
         return $course;
