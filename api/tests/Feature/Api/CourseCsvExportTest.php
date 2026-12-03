@@ -63,26 +63,26 @@ class CourseCsvExportTest extends TestCase
         ], $attributes));
     }
 
-    public function test_教務課の職員は_cs_vを取得できる(): void
+    public function test_教務課の職員はCSVを取得できる(): void
     {
         $this->export($this->admin())
             ->assertOk()
             ->assertDownload('timetable.csv');
     }
 
-    public function test_学生は_cs_vを取得できない(): void
+    public function test_学生はCSVを取得できない(): void
     {
         $this->export(User::factory()->create())
             ->assertForbidden();
     }
 
-    public function test_未ログインの利用者は_cs_vを取得できない(): void
+    public function test_未ログインの利用者はCSVを取得できない(): void
     {
         $this->export()
             ->assertUnauthorized();
     }
 
-    public function test_cs_vのレスポンスヘッダーとファイル名が正しい(): void
+    public function test_CSVのレスポンスヘッダーとファイル名が正しい(): void
     {
         $this->export($this->admin())
             ->assertOk()
@@ -90,7 +90,7 @@ class CourseCsvExportTest extends TestCase
             ->assertDownload('timetable.csv');
     }
 
-    public function test_cs_vの見出しは指定された7列である(): void
+    public function test_CSVの見出しは指定された7列である(): void
     {
         $rows = $this->csvRows($this->export($this->admin()));
 
@@ -101,7 +101,7 @@ class CourseCsvExportTest extends TestCase
         $this->assertCount(7, $rows[0]);
     }
 
-    public function test_授業1件につき_cs_vの1レコードになる(): void
+    public function test_授業1件につきCSVの1レコードになる(): void
     {
         $rows = $this->csvRows($this->export($this->admin()));
 
@@ -200,32 +200,30 @@ class CourseCsvExportTest extends TestCase
 
     public function test_数式開始文字を含む値が安全に出力される(): void
     {
-        $dangerousValues = ['=SUM(A1:A2)', '+cmd', '-1', '@function'];
-
-        foreach ($dangerousValues as $index => $value) {
-            $this->makeCourse([
-                'code' => 'CSV20'.$index,
-                'name' => $value,
-            ]);
-        }
+        $this->makeCourse(['code' => '=CSV201', 'name' => '授業コード確認用']);
+        $this->makeCourse(['code' => 'CSV202', 'name' => '+cmd']);
+        $this->makeCourse(['code' => 'CSV203', 'teacher' => '-1']);
+        $this->makeCourse(['code' => 'CSV204', 'room' => '@function']);
 
         $rows = $this->csvRows($this->export($this->admin()));
+        $rowsByCode = collect($rows)->keyBy(0);
+        $codeRow = collect($rows)->first(fn (array $row) => $row[1] === '授業コード確認用');
 
-        foreach ($dangerousValues as $index => $value) {
-            $row = collect($rows)->first(fn (array $row) => $row[0] === 'CSV20'.$index);
-            $this->assertNotNull($row);
-            $this->assertSame("'{$value}", $row[1]);
-        }
+        $this->assertNotNull($codeRow);
+        $this->assertSame("'=CSV201", $codeRow[0]);
+        $this->assertSame("'+cmd", $rowsByCode['CSV202'][1]);
+        $this->assertSame("'-1", $rowsByCode['CSV203'][2]);
+        $this->assertSame("'@function", $rowsByCode['CSV204'][5]);
     }
 
-    public function test_cs_vは_ut_f8_bo_m付きで出力される(): void
+    public function test_CSVはUTF8_BOM付きで出力される(): void
     {
         $content = $this->export($this->admin())->streamedContent();
 
         $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
     }
 
-    public function test_cs_v取得ではデータベースが変更されない(): void
+    public function test_CSV取得ではデータベースが変更されない(): void
     {
         $before = Course::orderBy('id')->get()->toArray();
 
