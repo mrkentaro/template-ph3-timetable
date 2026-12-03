@@ -373,6 +373,27 @@ it("不正な条件を正常値へ変更すると対応するエラーが消え�
   expect(screen.getByText("データベース論")).toBeInTheDocument();
 });
 
+it.each([
+  ["曜日", "/courses?day=9&grade=2", "曜日で絞り込む", "?grade=2"],
+  ["学年", "/courses?grade=abc&day=2", "学年で絞り込む", "?day=2"],
+  ["教室", "/courses?room=UNKNOWN&day=2", "教室で絞り込む", "?day=2"],
+])(
+  "不正な%s条件を全部に戻すと対象だけURLから削除される",
+  async (_name, initialEntry, label, expectedSearch) => {
+    mockCourses();
+    const router = renderList(initialEntry);
+    const user = userEvent.setup();
+
+    const select = await screen.findByLabelText(label);
+    expect(select).toHaveValue("__invalid__");
+
+    await user.selectOptions(select, "");
+
+    expect(router.state.location.search).toBe(expectedSearch);
+    expect(select).toHaveValue("");
+  },
+);
+
 it("学年を判定できない授業コードがあっても画面がクラッシュしない", async () => {
   const unknownGrade = { ...course, id: 9, code: "INVALID", name: "学年不明の授業" };
   mockCourses([...courses, unknownGrade]);

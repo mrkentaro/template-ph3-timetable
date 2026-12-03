@@ -12,6 +12,7 @@ const periods = [1, 2, 3, 4, 5, 6];
 const dayNames = ["月", "火", "水", "木", "金"];
 
 type FilterName = "day" | "grade" | "room";
+const invalidFilterValue = "__invalid__";
 
 function gradeFromCourseCode(code: string): number | null {
   const match = code.match(/(\d{3})$/);
@@ -108,11 +109,22 @@ export function CoursesPage() {
 
           <select
             id="day"
-            value={day === null ? "" : String(day)}
+            value={
+              rawDay !== null && day === null
+                ? invalidFilterValue
+                : day === null
+                  ? ""
+                  : String(day)
+            }
             onChange={(e) => changeFilter("day", e.target.value)}
             className="rounded border bg-white px-4 py-2"
           >
             <option value="">全部</option>
+            {rawDay !== null && day === null && (
+              <option value={invalidFilterValue} disabled>
+                不正な値（「全部」で解除できます）
+              </option>
+            )}
             <option value="1">月曜日</option>
             <option value="2">火曜日</option>
             <option value="3">水曜日</option>
@@ -128,11 +140,22 @@ export function CoursesPage() {
 
           <select
             id="grade"
-            value={grade === null ? "" : String(grade)}
+            value={
+              rawGrade !== null && grade === null
+                ? invalidFilterValue
+                : grade === null
+                  ? ""
+                  : String(grade)
+            }
             onChange={(e) => changeFilter("grade", e.target.value)}
             className="rounded border bg-white px-4 py-2"
           >
             <option value="">全部</option>
+            {rawGrade !== null && grade === null && (
+              <option value={invalidFilterValue} disabled>
+                不正な値（「全部」で解除できます）
+              </option>
+            )}
             <option value="1">1年生</option>
             <option value="2">2年生</option>
             <option value="3">3年生</option>
@@ -146,11 +169,20 @@ export function CoursesPage() {
 
           <select
             id="room"
-            value={room ?? ""}
+            value={
+              rawRoom !== null && room === null
+                ? invalidFilterValue
+                : room ?? ""
+            }
             onChange={(e) => changeFilter("room", e.target.value)}
             className="rounded border bg-white px-4 py-2"
           >
             <option value="">全部</option>
+            {rawRoom !== null && room === null && (
+              <option value={invalidFilterValue} disabled>
+                不正な値（「全部」で解除できます）
+              </option>
+            )}
             {rooms.map((roomName) => (
               <option key={roomName} value={roomName}>
                 {roomName}
