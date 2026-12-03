@@ -87,6 +87,23 @@ export function MyTimetablePage() {
       )
   );
 
+  function findConflictingEntries(course: Course) {
+    return entries.filter(
+      (entry) =>
+        entry.status !== "rejected" &&
+        entry.course.day === course.day &&
+        entry.course.period === course.period
+    );
+  }
+
+  const selectedCourse = availableCourses.find(
+    (course) => course.id === Number(courseId)
+  );
+
+  const conflictingEntries = selectedCourse
+    ? findConflictingEntries(selectedCourse)
+    : [];
+
   const totalCredits = entries
     .filter((entry) => entry.status !== "rejected")
     .reduce(
@@ -96,7 +113,11 @@ export function MyTimetablePage() {
     );
 
   async function handleAdd() {
-    if (!courseId || sending) return;
+    if (
+      !courseId ||
+      sending ||
+      conflictingEntries.length > 0
+    ) return;
 
     setSending(true);
     setMessage("");
@@ -236,14 +257,34 @@ export function MyTimetablePage() {
                 value={course.id}
               >
                 {course.period}限 {course.name}
+                {findConflictingEntries(course).length > 0 &&
+                  `（${findConflictingEntries(course)
+                    .map((entry) => entry.course.name)
+                    .join("、")}と重複）`}
               </option>
             ))}
           </select>
         </div>
 
+        {conflictingEntries.length > 0 && (
+          <p
+            role="alert"
+            className="rounded-lg bg-red-50 p-3 text-red-700"
+          >
+            重なっている授業：
+            {conflictingEntries
+              .map((entry) => entry.course.name)
+              .join("、")}
+          </p>
+        )}
+
         <button
           type="button"
-          disabled={!courseId || sending}
+          disabled={
+            !courseId ||
+            sending ||
+            conflictingEntries.length > 0
+          }
           onClick={handleAdd}
           className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
