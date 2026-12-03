@@ -11,6 +11,17 @@ const days = [1, 2, 3, 4, 5];
 const periods = [1, 2, 3, 4, 5, 6];
 const dayNames = ["月", "火", "水", "木", "金"];
 
+type FilterName = "day" | "grade" | "room";
+const invalidFilterValue = "__invalid__";
+
+function gradeFromCourseCode(code: string): number | null {
+  const match = code.match(/(\d{3})$/);
+
+  if (match === null) return null;
+
+  return Number(match[1][0]);
+}
+
 export function CoursesPage() {
   const { auth } = useAuth();
   const { courses, loading, error } =
@@ -20,27 +31,58 @@ export function CoursesPage() {
     useSearchParams();
 
   const rawDay = searchParams.get("day");
+  const rawGrade = searchParams.get("grade");
+  const rawRoom = searchParams.get("room");
 
   const day =
     rawDay !== null && /^[1-5]$/.test(rawDay)
       ? Number(rawDay)
       : null;
 
-  const shown =
-    day === null
-      ? courses
-      : courses.filter((course) => course.day === day);
+  const grade =
+    rawGrade !== null && /^[1-3]$/.test(rawGrade)
+      ? Number(rawGrade)
+      : null;
 
-  function changeDay(value: string) {
+  const rooms = [...new Set(courses.map((course) => course.room))];
+
+  const room =
+    rawRoom !== null && rooms.includes(rawRoom)
+      ? rawRoom
+      : null;
+
+  const shown = courses.filter((course) =>
+    (day === null || course.day === day) &&
+    (grade === null || gradeFromCourseCode(course.code) === grade) &&
+    (room === null || course.room === room)
+  );
+
+  function changeFilter(name: FilterName, value: string) {
+    const nextParams = new URLSearchParams(searchParams);
+
     if (value === "") {
-      setSearchParams({});
+      nextParams.delete(name);
     } else {
-      setSearchParams({ day: value });
+      nextParams.set(name, value);
     }
+
+    setSearchParams(nextParams);
   }
 
   if (loading) return <p>読み込み中...</p>;
   if (error) return <p>{error}</p>;
+
+  const filterErrors = [
+    rawDay !== null && day === null
+      ? "曜日の指定が不正です。1〜5を選んでください"
+      : null,
+    rawGrade !== null && grade === null
+      ? "学年の指定が不正です。1〜3を選んでください"
+      : null,
+    rawRoom !== null && room === null
+      ? "教室の指定が不正です。選択肢から選んでください"
+      : null,
+  ].filter((message): message is string => message !== null);
 
   return (
     <div>
@@ -59,27 +101,112 @@ export function CoursesPage() {
   )}
 </div>
 
-      <div className="mb-5 flex items-center gap-3">
-        <label htmlFor="day" className="font-bold">
-          曜日で絞り込む
-        </label>
+      <div className="mb-5 flex flex-wrap items-center gap-5">
+        <div className="flex items-center gap-3">
+          <label htmlFor="day" className="font-bold">
+            曜日で絞り込む
+          </label>
 
-        <select
-          id="day"
-          value={day === null ? "" : String(day)}
-          onChange={(e) => changeDay(e.target.value)}
-          className="rounded border bg-white px-4 py-2"
-        >
-          <option value="">全部</option>
-          <option value="1">月曜日</option>
-          <option value="2">火曜日</option>
-          <option value="3">水曜日</option>
-          <option value="4">木曜日</option>
-          <option value="5">金曜日</option>
-        </select>
+          <select
+            id="day"
+            value={
+              rawDay !== null && day === null
+                ? invalidFilterValue
+                : day === null
+                  ? ""
+                  : String(day)
+            }
+            onChange={(e) => changeFilter("day", e.target.value)}
+            className="rounded border bg-white px-4 py-2"
+          >
+            <option value="">全部</option>
+            {rawDay !== null && day === null && (
+              <option value={invalidFilterValue} disabled>
+                不正な値（「全部」で解除できます）
+              </option>
+            )}
+            <option value="1">月曜日</option>
+            <option value="2">火曜日</option>
+            <option value="3">水曜日</option>
+            <option value="4">木曜日</option>
+            <option value="5">金曜日</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <label htmlFor="grade" className="font-bold">
+            学年で絞り込む
+          </label>
+
+          <select
+            id="grade"
+            value={
+              rawGrade !== null && grade === null
+                ? invalidFilterValue
+                : grade === null
+                  ? ""
+                  : String(grade)
+            }
+            onChange={(e) => changeFilter("grade", e.target.value)}
+            className="rounded border bg-white px-4 py-2"
+          >
+            <option value="">全部</option>
+            {rawGrade !== null && grade === null && (
+              <option value={invalidFilterValue} disabled>
+                不正な値（「全部」で解除できます）
+              </option>
+            )}
+            <option value="1">1年生</option>
+            <option value="2">2年生</option>
+            <option value="3">3年生</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <label htmlFor="room" className="font-bold">
+            教室で絞り込む
+          </label>
+
+          <select
+            id="room"
+            value={
+              rawRoom !== null && room === null
+                ? invalidFilterValue
+                : room ?? ""
+            }
+            onChange={(e) => changeFilter("room", e.target.value)}
+            className="rounded border bg-white px-4 py-2"
+          >
+            <option value="">全部</option>
+            {rawRoom !== null && room === null && (
+              <option value={invalidFilterValue} disabled>
+                不正な値（「全部」で解除できます）
+              </option>
+            )}
+            {rooms.map((roomName) => (
+              <option key={roomName} value={roomName}>
+                {roomName}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
+      {filterErrors.length > 0 && (
+        <div role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-700">
+          {filterErrors.map((message) => (
+            <p key={message}>{message}</p>
+          ))}
+        </div>
+      )}
+
       <p className="mb-4">{shown.length}件の授業</p>
+
+      {shown.length === 0 && (
+        <p className="mb-4 font-bold text-gray-700">
+          条件に合う授業がありません
+        </p>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[700px] border-collapse bg-white">
