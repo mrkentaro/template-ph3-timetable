@@ -12,13 +12,6 @@ Route::get('/courses', [ApiCourseController::class, 'index']);
 // W5：授業詳細
 Route::get('/courses/{course}', [ApiCourseController::class, 'show'])
     ->whereNumber('course');
-
-// W8：授業登録
-Route::post('/courses', [ApiCourseController::class, 'store']);
-
-// W8：授業更新
-Route::patch('/courses/{course}', [ApiCourseController::class, 'update'])
-    ->whereNumber('course');
 Route::post('/login', [
     AuthController::class, 'login'
 ]);
@@ -44,4 +37,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/me/entries/{id}', [
         MeEntryController::class, 'destroy'
     ]);
+    Route::post('/courses', [ApiCourseController::class, 'store']);
+
+    // W8：授業更新
+    Route::patch('/courses/{course}', [ApiCourseController::class, 'update'])
+        ->whereNumber('course');
 });

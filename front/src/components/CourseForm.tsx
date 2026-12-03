@@ -184,6 +184,7 @@ export function CourseForm({
         <input
           id="teacher"
           name="teacher"
+          maxLength={50}
           value={form.teacher ?? ""}
           onChange={(e) =>
             change("teacher", e.target.value)

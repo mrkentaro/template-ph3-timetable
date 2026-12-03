@@ -5,12 +5,14 @@ import {
 } from "react-router";
 
 import type { LayoutContext } from "./Layout.tsx";
+import { useAuth } from "../auth/AuthContext.tsx";
 
 const days = [1, 2, 3, 4, 5];
 const periods = [1, 2, 3, 4, 5, 6];
 const dayNames = ["月", "火", "水", "木", "金"];
 
 export function CoursesPage() {
+  const { auth } = useAuth();
   const { courses, loading, error } =
     useOutletContext<LayoutContext>();
 
@@ -47,12 +49,14 @@ export function CoursesPage() {
     授業一覧
   </h1>
 
-  <Link
-    to="/courses/new"
-    className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
-  >
-    授業を登録
-  </Link>
+  {auth.status === "signedIn" && auth.user.is_admin && (
+    <Link
+      to="/courses/new"
+      className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+    >
+      授業を登録
+    </Link>
+  )}
 </div>
 
       <div className="mb-5 flex items-center gap-3">

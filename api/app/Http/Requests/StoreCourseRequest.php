@@ -11,7 +11,7 @@ class StoreCourseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Course::class) ?? false;
     }
 
     public function rules(): array
@@ -26,7 +26,7 @@ class StoreCourseRequest extends FormRequest
 
             'name' => ['required', 'string', 'max:100'],
 
-            'teacher' => ['nullable', 'string'],
+            'teacher' => ['nullable', 'string', 'max:50'],
 
             'day' => ['required', 'integer', 'between:1,5'],
 
