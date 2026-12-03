@@ -36,10 +36,17 @@ export function Layout() {
       if (!active) return;
 
       if (result.ok) {
-        setCourses(result.data);
-      } else {
-        setError("授業を読み込めませんでした");
-      }
+  setCourses(result.data);
+} else {
+  const failureText = {
+    network: "通信エラーが発生しました",
+    server: "サーバーエラーが発生しました",
+    invalid: "データの形式が正しくありません",
+    notFound: "授業が見つかりません",
+  };
+
+  setError(failureText[result.reason]);
+}
 
       setLoading(false);
     });
