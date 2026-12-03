@@ -54,6 +54,13 @@ export function LoginPage() {
         return;
       }
 
+      if (response.status === 429) {
+        setMessage(
+          "ログイン試行が多すぎます。60秒後にもう一度お試しください。"
+        );
+        return;
+      }
+
       setMessage("ログインできませんでした。");
     } catch {
       setMessage("通信に失敗しました。");

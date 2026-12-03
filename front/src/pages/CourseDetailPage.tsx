@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { fetchCourseDetail } from "../api/courses.ts";
+import { useAuth } from "../auth/AuthContext.tsx";
 
 type DetailResult = Awaited<
   ReturnType<typeof fetchCourseDetail>
@@ -12,6 +13,7 @@ type DetailState = {
 } | null;
 
 export function CourseDetailPage() {
+  const { auth } = useAuth();
   const params = useParams();
 
   // URLのidが正しい数値か確認する
@@ -82,12 +84,14 @@ export function CourseDetailPage() {
     {course.name}
   </h1>
 
-  <Link
-    to={`/courses/${course.id}/edit`}
-    className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
-  >
-    更新する
-  </Link>
+  {auth.status === "signedIn" && auth.user.is_admin && (
+    <Link
+      to={`/courses/${course.id}/edit`}
+      className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+    >
+      更新する
+    </Link>
+  )}
 </div>
 
       <div className="space-y-2">
@@ -131,7 +135,9 @@ export function CourseDetailPage() {
           <p className="font-bold">
             {review.author}
           </p>
-          <p>{review.body}</p>
+          <p className="whitespace-pre-line break-words">
+            {review.body}
+          </p>
           <p className="mt-2 text-xs text-slate-500">
             {review.created_at}
           </p>

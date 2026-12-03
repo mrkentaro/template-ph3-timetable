@@ -8,6 +8,14 @@ use Illuminate\Validation\Validator;
 
 class UpdateCourseRequest extends StoreCourseRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can(
+            'update',
+            $this->route('course')
+        ) ?? false;
+    }
+
     public function rules(): array
     {
         $course = $this->route('course');
