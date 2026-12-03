@@ -8,9 +8,16 @@ export type Review = {
   created_at: string;
 };
 
+export type ReviewPermission =
+  | "guest"
+  | "not_approved"
+  | "already_reviewed"
+  | "allowed";
+
 export type CourseDetail = Course & {
   tags: string[];
   reviews: Review[];
+  review_permission?: ReviewPermission;
 };
 
 export type ApiResult<T> =
@@ -56,7 +63,14 @@ function isCourseDetail(
     ) &&
     "reviews" in value &&
     Array.isArray(value.reviews) &&
-    value.reviews.every(isReview)
+    value.reviews.every(isReview) &&
+    (
+      !("review_permission" in value) ||
+      value.review_permission === "guest" ||
+      value.review_permission === "not_approved" ||
+      value.review_permission === "already_reviewed" ||
+      value.review_permission === "allowed"
+    )
   );
 }
 
@@ -258,4 +272,124 @@ export function updateCourse(
     "PATCH",
     input
   );
+}
+// W12：レビュー送信結果の型
+export type CreateReviewResult =
+  | {
+      ok: true;
+      data: Review;
+    }
+  | {
+      ok: false;
+      message: string;
+    };
+
+// W12：レビューを投稿する
+export async function createReview(
+  courseId: number,
+  text: string
+): Promise<CreateReviewResult> {
+  let response: Response;
+
+  try {
+    response = await apiRequest(
+      `/api/courses/${courseId}/reviews`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          body: text,
+        }),
+      }
+    );
+  } catch {
+    return {
+      ok: false,
+      message: "通信に失敗しました。もう一度お試しください",
+    };
+  }
+
+  // 401：未ログイン
+  if (response.status === 401) {
+    return {
+      ok: false,
+      message: "ログインしてください",
+    };
+  }
+
+  // 403：受講が承認されていない
+  if (response.status === 403) {
+    return {
+      ok: false,
+      message:
+        "受講が承認された授業にだけレビューを書けます",
+    };
+  }
+
+  // 404：授業が存在しない
+  if (response.status === 404) {
+    return {
+      ok: false,
+      message: "授業が見つかりません",
+    };
+  }
+
+  // 422：文字数や重複などの入力エラー
+  if (response.status === 422) {
+    try {
+      const body: unknown = await response.json();
+
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "errors" in body &&
+        isCourseErrors(body.errors)
+      ) {
+        return {
+          ok: false,
+          message:
+            body.errors.body?.[0] ??
+            "レビューの入力内容を確認してください",
+        };
+      }
+    } catch {
+      // JSONが正しくない場合は下のエラーを返す
+    }
+
+    return {
+      ok: false,
+      message: "レビューの入力内容を確認してください",
+    };
+  }
+
+  // 201以外は失敗
+  if (response.status !== 201) {
+    return {
+      ok: false,
+      message: "レビューの送信に失敗しました",
+    };
+  }
+
+  // 201：投稿成功
+  try {
+    const body: unknown = await response.json();
+
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "data" in body &&
+      isReview(body.data)
+    ) {
+      return {
+        ok: true,
+        data: body.data,
+      };
+    }
+  } catch {
+    // JSONが正しくない場合は下のエラーを返す
+  }
+
+  return {
+    ok: false,
+    message: "レビューのデータに不備があります",
+  };
 }
