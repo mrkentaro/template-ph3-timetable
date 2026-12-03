@@ -40,6 +40,14 @@ class CoursePolicy
     }
 
     /**
+     * 教務課の職員だけが、授業一覧を外部連携用CSVとして取得できる。
+     */
+    public function export(User $user): bool
+    {
+        return $user->is_admin === true;
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Course $course): bool

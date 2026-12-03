@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApiCourseController;
+use App\Http\Controllers\ApiCourseExportController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MeEntryController;
 use App\Http\Controllers\ApiReviewController;
@@ -38,6 +39,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/me/entries/{id}', [
         MeEntryController::class, 'destroy'
     ]);
+    // 要望4：教務課向け時間割CSV出力
+    Route::get('/courses/export', ApiCourseExportController::class);
+
     Route::post('/courses', [ApiCourseController::class, 'store']);
 
     // W8：授業更新
