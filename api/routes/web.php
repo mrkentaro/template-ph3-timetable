@@ -38,12 +38,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/reviews', [ReviewController::class, 'store']);
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
 
-    // ここから下は、管理者でなければ 403 で止まる
+    // ここから下は、教務課または学部職員でなければ 403 で止まる
     Route::middleware('can:decide-enrollments')->group(function () {
         Route::get('/admin/entries', [EntryApprovalController::class, 'index']);
         Route::post('/admin/entries/{entry}/approve', [EntryApprovalController::class, 'approve']);
         Route::post('/admin/entries/{entry}/reject', [EntryApprovalController::class, 'reject']);
-        // 授業のお知らせを出す（教務課だけ）
+        // 授業のお知らせを出す（教務課または自学部の職員）
         Route::post('/admin/courses/{course}/announcements', [AnnouncementController::class, 'store']);
     });
 });

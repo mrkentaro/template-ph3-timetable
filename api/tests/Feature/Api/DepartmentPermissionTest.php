@@ -249,7 +249,7 @@ class DepartmentPermissionTest extends TestCase
         ]);
     }
 
-    public function test_学部職員は他学部のレビューを_ap_iから削除できない(): void
+    public function test_学部職員は他学部のレビューをAPIから削除できない(): void
     {
         $review = $this->review($this->course(Department::ECONOMICS));
 
@@ -260,7 +260,7 @@ class DepartmentPermissionTest extends TestCase
         $this->assertDatabaseHas('reviews', ['id' => $review->id]);
     }
 
-    public function test_学部職員は自学部のレビューを_ap_iから削除できる(): void
+    public function test_学部職員は自学部のレビューをAPIから削除できる(): void
     {
         $review = $this->review($this->course(Department::INFORMATICS));
 
@@ -271,7 +271,7 @@ class DepartmentPermissionTest extends TestCase
         $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
     }
 
-    public function test_学部職員は他学部のレビューを_blade経路から削除できない(): void
+    public function test_学部職員は他学部のレビューをBlade経路から削除できない(): void
     {
         $review = $this->review($this->course(Department::HUMANITIES));
 
@@ -280,6 +280,17 @@ class DepartmentPermissionTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseHas('reviews', ['id' => $review->id]);
+    }
+
+    public function test_学部職員は自学部のレビューをBlade経路から削除できる(): void
+    {
+        $review = $this->review($this->course(Department::INFORMATICS));
+
+        $this->actingAs($this->staff())
+            ->delete("/reviews/{$review->id}")
+            ->assertRedirect("/courses/{$review->course_id}");
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
     }
 
     public function test_レビュー投稿者本人は学部に関係なく削除できる(): void
@@ -355,7 +366,7 @@ class DepartmentPermissionTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_学部職員は教務課専用_cs_vを取得できない(): void
+    public function test_学部職員は教務課専用CSVを取得できない(): void
     {
         $this->actingAs($this->staff(), 'sanctum')
             ->get('/api/courses/export')
@@ -372,7 +383,7 @@ class DepartmentPermissionTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_各学部の職員アカウントが_seederで作成される(): void
+    public function test_各学部の職員アカウントがSeederで作成される(): void
     {
         $this->seed(DepartmentSeeder::class);
 
@@ -426,7 +437,7 @@ class DepartmentPermissionTest extends TestCase
         $this->assertSame(0, Course::whereNull('department_id')->count());
     }
 
-    public function test_授業_ap_iは保存された所属学部を返す(): void
+    public function test_授業APIは保存された所属学部を返す(): void
     {
         $course = $this->course(Department::HUMANITIES);
 
