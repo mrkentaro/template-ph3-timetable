@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { fetchCourseDetail } from "../api/courses.ts";
+import {
+  fetchCourseDetail,
+  createReview,
+} from "../api/courses.ts";
 import { useAuth } from "../auth/AuthContext.tsx";
+import { ReviewSection } from "../components/ReviewSection.tsx";
 
 type DetailResult = Awaited<
   ReturnType<typeof fetchCourseDetail>
@@ -9,12 +13,19 @@ type DetailResult = Awaited<
 
 type DetailState = {
   id: number;
+  viewer: string;
   result: DetailResult;
 } | null;
 
 export function CourseDetailPage() {
   const { auth } = useAuth();
   const params = useParams();
+
+  // W12：現在ログインしている人を識別する
+  const viewer =
+    auth.status === "signedIn"
+      ? `signedIn:${auth.user.id}`
+      : auth.status;
 
   // URLのidが正しい数値か確認する
   const id =
@@ -28,21 +39,24 @@ export function CourseDetailPage() {
     useState<DetailState>(null);
 
   useEffect(() => {
-    // 不正なidはAPIに送らない
     if (id === null) return;
 
     let active = true;
 
     fetchCourseDetail(id).then((result) => {
       if (active) {
-        setDetail({ id, result });
+        setDetail({
+          id,
+          viewer,
+          result,
+        });
       }
     });
 
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, viewer]);
 
   // 不正なidの場合
   if (id === null) {
@@ -52,7 +66,8 @@ export function CourseDetailPage() {
   // 読み込み中
   if (
     detail === null ||
-    detail.id !== id
+    detail.id !== id ||
+    detail.viewer !== viewer
   ) {
     return <p>読み込み中...</p>;
   }
@@ -80,23 +95,26 @@ export function CourseDetailPage() {
       </Link>
 
       <div className="my-6 flex items-center justify-between gap-3">
-  <h1 className="text-2xl font-bold">
-    {course.name}
-  </h1>
+        <h1 className="text-2xl font-bold">
+          {course.name}
+        </h1>
 
-  {auth.status === "signedIn" && auth.user.is_admin && (
-    <Link
-      to={`/courses/${course.id}/edit`}
-      className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
-    >
-      更新する
-    </Link>
-  )}
-</div>
+        {auth.status === "signedIn" &&
+          auth.user.is_admin && (
+            <Link
+              to={`/courses/${course.id}/edit`}
+              className="rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+            >
+              更新する
+            </Link>
+          )}
+      </div>
 
       <div className="space-y-2">
         <p>授業コード：{course.code}</p>
-        <p>担当教員：{course.teacher ?? "担当未定"}</p>
+        <p>
+          担当教員：{course.teacher ?? "担当未定"}
+        </p>
         <p>教室：{course.room}</p>
         <p>単位数：{course.credits}</p>
         <p>曜日：{course.day}</p>
@@ -119,30 +137,23 @@ export function CourseDetailPage() {
         ))}
       </div>
 
-      <h2 className="mb-3 mt-6 text-xl font-bold">
-        レビュー
-      </h2>
-
-      {course.reviews.length === 0 && (
-        <p>レビューはまだありません</p>
-      )}
-
-      {course.reviews.map((review) => (
-        <div
-          key={review.id}
-          className="mb-3 rounded border p-4"
-        >
-          <p className="font-bold">
-            {review.author}
-          </p>
-          <p className="whitespace-pre-line break-words">
-            {review.body}
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            {review.created_at}
-          </p>
-        </div>
-      ))}
+      {/* W12：レビューの表示・投稿 */}
+      <ReviewSection
+        key={`${course.id}-${viewer}`}
+        courseId={course.id}
+        initialReviews={course.reviews}
+        permission={
+          auth.status !== "signedIn"
+            ? "guest"
+            : course.review_permission ?? "not_approved"
+        }
+        author={
+          auth.status === "signedIn"
+            ? auth.user.name
+            : ""
+        }
+        sendReview={createReview}
+      />
     </div>
   );
 }

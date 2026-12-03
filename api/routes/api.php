@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApiCourseController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MeEntryController;
+use App\Http\Controllers\ApiReviewController;
 // ここに書いたルートは、URLの頭に /api が付く
 // W5：授業一覧
 Route::get('/courses', [ApiCourseController::class, 'index']);
@@ -42,4 +43,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // W8：授業更新
     Route::patch('/courses/{course}', [ApiCourseController::class, 'update'])
         ->whereNumber('course');
+    // W12：レビュー投稿
+Route::post('/courses/{course}/reviews', [
+    ApiReviewController::class, 'store'
+])->whereNumber('course');
+
+// W12：レビュー削除
+Route::delete('/reviews/{review}', [
+    ApiReviewController::class, 'destroy'
+])->whereNumber('review');
 });
