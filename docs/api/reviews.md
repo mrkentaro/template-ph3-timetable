@@ -59,3 +59,38 @@
 - 今回は画面の削除ボタンは実装せず、削除APIとテストを実装する。
 - 授業詳細APIに review_permission を追加する。
 - review_permission は guest、not_approved、already_reviewed、allowed の4種類とする。
+## テストの名前
+
+### POST /api/courses/{course}/reviews
+
+- test_approved_student_can_create_review
+- test_pending_student_cannot_create_review
+- test_rejected_student_cannot_create_review
+- test_student_without_entry_cannot_create_review
+- test_guest_cannot_create_review
+- test_duplicate_review_is_rejected
+- test_body_with_one_character_is_accepted
+- test_body_with_500_characters_is_accepted
+- test_body_with_501_characters_is_rejected
+- test_empty_body_is_rejected
+- test_blank_body_is_rejected
+
+### DELETE /api/reviews/{review}
+
+- test_author_can_delete_review
+- test_other_student_cannot_delete_review
+- test_admin_can_delete_review
+- test_guest_cannot_delete_review
+
+### 授業詳細API
+
+- test_course_detail_returns_review_permission
+
+### 画面のテスト
+
+- 送信直後に仮のレビューが表示される
+- 成功したら仮のレビューが正式なレビューに置き換わる
+- 失敗したら仮のレビューが消えて本文とエラーが戻る
+- 未ログインならログインを促す理由が表示される
+- 未承認ならレビューを書けない理由が表示される
+- 投稿済みならレビューを書けない理由が表示される
