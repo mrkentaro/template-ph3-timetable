@@ -41,6 +41,10 @@ class StoreCourseRequest extends FormRequest
             'credits' => ['required', 'integer', 'between:1,4'],
 
             'required' => ['required', 'boolean'],
+
+            'department_id' => $this->user()?->is_admin
+                ? ['sometimes', 'required', 'integer', Rule::exists('departments', 'id')]
+                : ['prohibited'],
         ];
     }
 
@@ -55,6 +59,7 @@ class StoreCourseRequest extends FormRequest
             'room' => '教室',
             'credits' => '単位',
             'required' => '必修',
+            'department_id' => '所属学部',
         ];
     }
 
@@ -67,15 +72,13 @@ class StoreCourseRequest extends FormRequest
             'between' => ':attributeは:min〜:maxで入力してください',
             'max' => ':attributeは:max文字以内で入力してください',
             'boolean' => ':attributeは真偽値で入力してください',
+            'prohibited' => ':attributeは変更できません',
 
-            'code.regex' =>
-                '授業コードは英大文字2〜3文字と3桁の数字で入力してください',
+            'code.regex' => '授業コードは英大文字2〜3文字と3桁の数字で入力してください',
 
-            'code.unique' =>
-                'この授業コードはほかの授業で使われています',
+            'code.unique' => 'この授業コードはほかの授業で使われています',
 
-            'room.exists' =>
-                '指定された教室は存在しません',
+            'room.exists' => '指定された教室は存在しません',
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class CourseManagementTest extends TestCase
                         ->where('period', $candidatePeriod)
                         ->exists();
 
-                    if (!$occupied) {
+                    if (! $occupied) {
                         $room = $roomCode;
                         $day = $candidateDay;
                         $period = $candidatePeriod;
@@ -47,6 +48,7 @@ class CourseManagementTest extends TestCase
             'room' => $room,
             'credits' => 2,
             'required' => false,
+            'department_id' => Department::where('code', Department::GENERAL)->value('id'),
         ], $overrides);
     }
 

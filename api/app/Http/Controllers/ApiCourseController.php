@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\CourseResource;
-use App\Models\Course;
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
+use App\Http\Resources\CourseResource;
+use App\Models\Course;
+use App\Models\Department;
+use Illuminate\Http\Request;
 
 class ApiCourseController extends Controller
 {
@@ -17,7 +18,8 @@ class ApiCourseController extends Controller
             'day' => ['nullable', 'integer', 'between:1,5'],
         ]);
 
-        $query = Course::orderBy('day')
+        $query = Course::with('department')
+            ->orderBy('day')
             ->orderBy('period')
             ->orderBy('id');
 
@@ -31,7 +33,7 @@ class ApiCourseController extends Controller
     // W6：授業詳細の取得
     public function show(Course $course)
     {
-        $course->load(['tags', 'reviews.user']);
+        $course->load(['department', 'tags', 'reviews.user']);
 
         return new CourseResource($course);
     }
@@ -39,7 +41,13 @@ class ApiCourseController extends Controller
     // W8：授業の登録
     public function store(StoreCourseRequest $request)
     {
-        $course = Course::create($request->validated());
+        $data = $request->validated();
+        $data['department_id'] = $request->user()->is_admin
+            ? ($data['department_id'] ?? Department::where('code', Department::GENERAL)->value('id'))
+            : $request->user()->department_id;
+
+        $course = Course::create($data);
+        $course->load('department');
 
         return (new CourseResource($course))
             ->response()
@@ -52,6 +60,7 @@ class ApiCourseController extends Controller
         Course $course
     ) {
         $course->update($request->validated());
+        $course->load('department');
 
         return new CourseResource($course->refresh());
     }

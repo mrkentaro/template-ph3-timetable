@@ -10,7 +10,7 @@
 
 <h2>お知らせ</h2>
 
-@can('decide-enrollments')
+@can('manage', $course)
   @error('title')<p>{{ $message }}</p>@enderror
   @error('body')<p>{{ $message }}</p>@enderror
   <form method="POST" action="/admin/courses/{{ $course->id }}/announcements">

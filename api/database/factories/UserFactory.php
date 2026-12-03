@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -53,6 +54,14 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
+        ]);
+    }
+
+    public function departmentStaff(string $departmentCode = Department::INFORMATICS): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => false,
+            'department_id' => Department::where('code', $departmentCode)->value('id'),
         ]);
     }
 }

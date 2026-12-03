@@ -44,14 +44,21 @@ class Course extends Model
     {
         return $this->belongsToMany(User::class, 'favorites');
     }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
     protected $fillable = [
-    'code',
-    'name',
-    'teacher',
-    'day',
-    'period',
-    'room',
-    'credits',
-    'required',
-];
+        'code',
+        'name',
+        'teacher',
+        'day',
+        'period',
+        'room',
+        'credits',
+        'required',
+        'department_id',
+    ];
 }

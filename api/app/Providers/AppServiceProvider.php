@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Course;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -21,9 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // 履修の申請を承認・却下できるのは管理者だけ
+        // 教務課または学部職員が承認画面を開ける。授業単位の確認はCoursePolicyで行う
         Gate::define('decide-enrollments', function (User $user) {
-            return $user->is_admin;
+            return $user->can('create', Course::class);
         });
     }
 }
